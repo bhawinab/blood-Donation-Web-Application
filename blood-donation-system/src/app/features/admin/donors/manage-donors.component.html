@@ -1,0 +1,137 @@
+<div class="manage-donors-page">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1><mat-icon>people</mat-icon> Manage Donors</h1>
+        <p>Verify new donors, review profiles, and monitor eligibility status</p>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar">
+      <!-- Debounced text search -->
+      <div class="search-input-wrap">
+        <mat-icon class="search-ico">search</mat-icon>
+        <input
+          [formControl]="searchCtrl"
+          class="search-input"
+          placeholder="Search by name, email, blood group, city…"
+          id="donor-search"
+          autocomplete="off" />
+        <button class="clear-btn" *ngIf="searchCtrl.value" (click)="searchCtrl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Blood Group filter -->
+      <div class="filter-select-wrap">
+        <mat-icon>water_drop</mat-icon>
+        <select [formControl]="bloodGroupFilterCtrl" class="filter-select" id="donor-bg-filter">
+          <option value="">All Blood Groups</option>
+          <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+        </select>
+      </div>
+
+      <!-- Status filter -->
+      <div class="filter-select-wrap">
+        <mat-icon>verified_user</mat-icon>
+        <select [formControl]="statusFilterCtrl" class="filter-select" id="donor-status-filter">
+          <option value="">All Statuses</option>
+          <option value="verified">Verified</option>
+          <option value="pending">Pending</option>
+          <option value="eligible">Eligible</option>
+          <option value="on-hold">On Hold</option>
+        </select>
+      </div>
+
+      <button mat-stroked-button class="clear-all-btn" (click)="clearFilters()" id="donor-clear-filters">
+        <mat-icon>filter_alt_off</mat-icon> Clear
+      </button>
+    </div>
+
+    <!-- Results count -->
+    <p class="result-count">
+      <mat-icon>people</mat-icon>
+      {{ totalCount }} donor(s) found
+      <span class="debounce-note">· Search has 400ms debounce</span>
+    </p>
+
+    <div class="data-table-container">
+      <table mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="displayName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+          <td mat-cell *matCellDef="let d">
+            <div class="name-cell">
+              <div class="d-avatar">{{ d.displayName.charAt(0) }}</div>
+              <div>
+                <strong>{{ d.displayName }}</strong>
+                <small>{{ d.email }}</small>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="bloodGroup">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Blood Group</th>
+          <td mat-cell *matCellDef="let d"><span class="blood-badge">{{ d.bloodGroup }}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="city">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>City</th>
+          <td mat-cell *matCellDef="let d">{{ d.city }}, {{ d.state }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalDonations">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Donations</th>
+          <td mat-cell *matCellDef="let d"><strong>{{ d.totalDonations }}</strong></td>
+        </ng-container>
+
+        <ng-container matColumnDef="isVerified">
+          <th mat-header-cell *matHeaderCellDef>Verified</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="status-chip" [class]="d.isVerified ? 'adequate' : 'urgent'">
+              <span class="dot"></span>
+              {{ d.isVerified ? 'Verified' : 'Pending' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="isEligible">
+          <th mat-header-cell *matHeaderCellDef>Eligible</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="status-chip" [class]="d.isEligible ? 'normal' : 'low'">
+              {{ d.isEligible ? 'Yes' : 'On Hold' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let d">
+            <button mat-flat-button color="primary" *ngIf="!d.isVerified"
+                    (click)="verifyDonor(d.uid, d.displayName)"
+                    [id]="'verify-' + d.uid" class="verify-btn">
+              <mat-icon>verified</mat-icon> Verify
+            </button>
+            <span *ngIf="d.isVerified" class="active-status">
+              <mat-icon>check_circle</mat-icon> Active
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <!-- No data -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            <mat-icon>people_outline</mat-icon> No donors match your search criteria
+          </td>
+        </tr>
+      </table>
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </div>
+  </div>
+</div>

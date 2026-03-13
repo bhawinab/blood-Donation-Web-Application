@@ -1,0 +1,208 @@
+<div class="dashboard-page">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1><mat-icon>dashboard</mat-icon> Admin Dashboard</h1>
+        <p>Real-time overview of blood inventory, patients, requests, and donor activity</p>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="stat-card fade-in-up" style="animation-delay: 0s">
+        <div class="stat-icon patients"><mat-icon>local_hospital</mat-icon></div>
+        <div class="stat-content">
+          <span class="stat-value">{{ totalPatients }}</span>
+          <span class="stat-label">Total Patients</span>
+        </div>
+        <div class="stat-sub critical" *ngIf="criticalPatients > 0">
+          <mat-icon>emergency</mat-icon> {{ criticalPatients }} critical
+        </div>
+      </div>
+
+      <div class="stat-card fade-in-up" style="animation-delay: 0.1s">
+        <div class="stat-icon donors"><mat-icon>people</mat-icon></div>
+        <div class="stat-content">
+          <span class="stat-value">{{ totalDonors }}</span>
+          <span class="stat-label">Total Donors</span>
+        </div>
+        <div class="stat-sub" *ngIf="pendingVerifications > 0">
+          <mat-icon>pending</mat-icon> {{ pendingVerifications }} pending verification
+        </div>
+      </div>
+
+      <div class="stat-card fade-in-up" style="animation-delay: 0.2s">
+        <div class="stat-icon requests"><mat-icon>assignment</mat-icon></div>
+        <div class="stat-content">
+          <span class="stat-value">{{ openRequests }}</span>
+          <span class="stat-label">Open Requests</span>
+        </div>
+        <div class="stat-sub critical" *ngIf="criticalRequests > 0">
+          <mat-icon>emergency</mat-icon> {{ criticalRequests }} critical
+        </div>
+      </div>
+
+      <div class="stat-card fade-in-up" style="animation-delay: 0.3s">
+        <div class="stat-icon stock"><mat-icon>inventory_2</mat-icon></div>
+        <div class="stat-content">
+          <span class="stat-value">{{ totalUnits }}</span>
+          <span class="stat-label">Total Blood Units</span>
+        </div>
+        <div class="stat-sub critical" *ngIf="criticalStockCount > 0">
+          <mat-icon>warning</mat-icon> {{ criticalStockCount }} blood groups critical
+        </div>
+      </div>
+
+      <div class="stat-card fade-in-up" style="animation-delay: 0.4s">
+        <div class="stat-icon verified"><mat-icon>verified_user</mat-icon></div>
+        <div class="stat-content">
+          <span class="stat-value">{{ totalDonors - pendingVerifications }}</span>
+          <span class="stat-label">Verified Donors</span>
+        </div>
+        <div class="stat-sub">
+          <mat-icon>check_circle</mat-icon> Active & verified
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Status Distribution -->
+    <div class="panel patient-status-panel fade-in-up" style="animation-delay: 0.15s">
+      <div class="panel-header">
+        <h3><mat-icon>pie_chart</mat-icon> Patient Status Distribution</h3>
+        <a mat-button routerLink="/admin/patients" color="primary">View All →</a>
+      </div>
+      <div class="status-distribution">
+        <!-- Donut chart -->
+        <div class="donut-chart-wrap">
+          <svg viewBox="0 0 120 120" class="donut-chart">
+            <circle *ngFor="let seg of patientChartSegments"
+                    cx="60" cy="60" r="50"
+                    fill="none"
+                    [attr.stroke]="seg.color"
+                    stroke-width="14"
+                    [attr.stroke-dasharray]="seg.dashArray"
+                    [attr.stroke-dashoffset]="seg.dashOffset"
+                    [attr.transform]="'rotate(-90 60 60)'"
+                    class="donut-segment" />
+          </svg>
+          <div class="donut-center">
+            <span class="donut-total">{{ totalPatients }}</span>
+            <span class="donut-label">Patients</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="status-legend">
+          <div class="legend-item" *ngFor="let s of patientStatusList">
+            <span class="legend-dot" [style.background]="s.color"></span>
+            <span class="legend-label">{{ s.label }}</span>
+            <span class="legend-count">{{ s.count }}</span>
+            <span class="legend-pct">{{ s.percentage }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Blood Availability -->
+      <div class="panel availability-panel">
+        <div class="panel-header">
+          <h3><mat-icon>water_drop</mat-icon> Blood Availability</h3>
+          <a mat-button routerLink="/admin/inventory" color="primary">Manage →</a>
+        </div>
+        <div class="availability-grid" *ngIf="bloodAvailability.length">
+          <div class="avail-item" *ngFor="let item of bloodAvailability">
+            <div class="avail-header">
+              <div class="bg-circle" [class]="item.status">{{ item.bloodGroup }}</div>
+              <div class="avail-info">
+                <span class="avail-units">{{ item.units }} <small>units</small></span>
+                <span class="status-chip" [class]="item.status">
+                  <span class="dot" [class.pulse]="item.status === 'critical'"></span>
+                  {{ item.status | titlecase }}
+                </span>
+              </div>
+              <span class="avail-pct" [class]="item.status">{{ item.percentage }}%</span>
+            </div>
+            <div class="avail-bar-bg">
+              <div class="avail-bar-fill" [class]="item.status"
+                   [style.width.%]="item.percentage"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Requests -->
+      <div class="panel requests-panel">
+        <div class="panel-header">
+          <h3><mat-icon>radio_button_checked</mat-icon> Recent Live Requests</h3>
+          <a mat-button routerLink="/admin/requests" color="primary">View All →</a>
+        </div>
+        <div class="requests-list">
+          <ng-container *ngIf="recentRequests$ | async as reqs">
+            <div class="request-row" *ngFor="let req of reqs">
+              <div class="req-blood-badge" [class]="req.urgency">{{ req.bloodGroup }}</div>
+              <div class="req-info">
+                <strong>{{ req.hospitalName }}</strong>
+                <small>{{ req.city }} • {{ req.unitsRequired }} units • {{ req.createdAt | timeAgo }}</small>
+              </div>
+              <span class="status-chip" [class]="req.urgency">
+                <span class="dot" [class.pulse]="req.urgency === 'critical'"></span>
+                {{ req.urgency | titlecase }}
+              </span>
+            </div>
+            <div class="empty-row" *ngIf="reqs.length === 0">
+              <mat-icon>check_circle</mat-icon> No open requests right now
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Map Panel -->
+      <div class="panel map-panel">
+        <div class="panel-header">
+          <h3><mat-icon>map</mat-icon> Blood Bank Locations</h3>
+        </div>
+        <div class="map-container">
+          <google-map
+            [center]="mapCenter"
+            [zoom]="mapZoom"
+            [options]="mapOptions"
+            width="100%"
+            height="300px">
+            <map-marker
+              *ngFor="let m of bloodBankMarkers"
+              [position]="m.position"
+              [title]="m.title"
+              [options]="markerOptions">
+            </map-marker>
+          </google-map>
+        </div>
+        <div class="map-legend">
+          <span><mat-icon style="color:#e74c3c">location_on</mat-icon> Blood Banks ({{ bloodBankMarkers.length }})</span>
+        </div>
+      </div>
+
+      <!-- Pending Verifications -->
+      <div class="panel verification-panel">
+        <div class="panel-header">
+          <h3><mat-icon>pending_actions</mat-icon> Pending Verifications</h3>
+          <a mat-button routerLink="/admin/donors" color="primary">Manage →</a>
+        </div>
+        <ng-container *ngIf="unverifiedDonors$ | async as donors">
+          <div class="donor-row" *ngFor="let d of donors | slice:0:4">
+            <div class="d-avatar">{{ d.displayName.charAt(0) }}</div>
+            <div class="d-info">
+              <strong>{{ d.displayName }}</strong>
+              <small>{{ d.city }} • <span class="blood-badge">{{ d.bloodGroup }}</span></small>
+            </div>
+            <span class="status-chip urgent"><span class="dot"></span>Pending</span>
+          </div>
+          <div class="empty-row" *ngIf="donors.length === 0">
+            <mat-icon>check_circle</mat-icon> All donors verified!
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

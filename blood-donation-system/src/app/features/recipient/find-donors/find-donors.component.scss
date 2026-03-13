@@ -1,0 +1,110 @@
+.find-donors-page { padding: var(--spacing-sm) 0 var(--spacing-lg); }
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+
+  .city-search { min-width: 240px; }
+}
+
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  .blood-chip { font-weight: 700; font-family: var(--font-heading); }
+}
+
+.loading-row { display: flex; justify-content: center; padding: 1.5rem; }
+
+.result-count {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 6px;
+  color: var(--color-text-muted); font-size: 0.9rem;
+  margin-bottom: -0.5rem;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.donor-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.donor-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  transition: all 0.2s ease;
+  animation: fade-in-up 0.3s ease forwards;
+
+  &:hover {
+    border-color: rgba(231,76,60,0.2);
+    box-shadow: var(--shadow-sm);
+    transform: translateX(4px);
+  }
+}
+
+.donor-avatar {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: 800; font-family: var(--font-heading);
+}
+
+.donor-info {
+  flex: 1;
+  .donor-name-row {
+    display: flex; align-items: center; gap: 6px;
+    h3 { font-size: 1rem; margin: 0; }
+    .verified-icon { font-size: 18px; width: 18px; height: 18px; color: #2980b9; }
+  }
+
+  .donor-meta {
+    display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;
+    span {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 0.82rem; color: var(--color-text-muted);
+      mat-icon { font-size: 14px; width: 14px; height: 14px; }
+    }
+  }
+}
+
+.donor-status {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0;
+  .emergency-avail {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 0.75rem; color: #27ae60;
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+}
+
+.donor-actions {
+  flex-shrink: 0;
+  button {
+    border-radius: var(--radius-full) !important;
+    font-weight: 600;
+    mat-icon { margin-right: 6px; font-size: 16px; }
+  }
+}
+
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1rem; padding: 2rem; text-align: center;
+  color: var(--color-text-muted);
+  mat-icon { font-size: 64px; width: 64px; height: 64px; opacity: 0.3; }
+  h3 { color: var(--color-text); }
+}

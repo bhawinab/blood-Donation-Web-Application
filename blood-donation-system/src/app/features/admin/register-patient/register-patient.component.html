@@ -1,0 +1,161 @@
+<div class="register-patient-page">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1><mat-icon>person_add_alt_1</mat-icon> Register Patient</h1>
+        <p>Register a new patient into the system. Logged by: <strong>{{ authService.currentUser?.displayName }}</strong></p>
+      </div>
+    </div>
+
+    <!-- Success Banner -->
+    <div class="success-banner" *ngIf="showSuccess">
+      <mat-icon>check_circle</mat-icon>
+      <span><strong>{{ lastRegisteredName }}</strong> has been registered successfully!</span>
+    </div>
+
+    <div class="form-layout">
+
+      <!-- Registration Form -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <mat-icon>assignment_ind</mat-icon>
+          <h3>Patient Information</h3>
+        </div>
+        <form [formGroup]="patientForm" (ngSubmit)="onSubmit()" class="form-card-body">
+
+          <!-- Row 1: Name + Age -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label"><mat-icon>person</mat-icon> Patient Name</label>
+              <div class="input-wrapper" [class.input-error]="patientForm.get('name')?.invalid && patientForm.get('name')?.touched">
+                <input class="field-input" formControlName="name" placeholder="Full name" id="pat-name" />
+              </div>
+              <span class="field-error" *ngIf="patientForm.get('name')?.touched && patientForm.get('name')?.hasError('required')">Name is required</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><mat-icon>cake</mat-icon> Age</label>
+              <div class="input-wrapper">
+                <input class="field-input" formControlName="age" type="number" placeholder="Age in years" id="pat-age" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Blood Group + Contact -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label"><mat-icon>water_drop</mat-icon> Blood Group</label>
+              <div class="input-wrapper">
+                <select class="field-input field-select" formControlName="bloodGroup" id="pat-blood">
+                  <option value="">Select blood group</option>
+                  <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><mat-icon>phone</mat-icon> Contact</label>
+              <div class="input-wrapper" [class.input-error]="patientForm.get('contact')?.invalid && patientForm.get('contact')?.touched">
+                <input class="field-input" formControlName="contact" placeholder="10-digit number" id="pat-contact" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Email + Ward -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label"><mat-icon>email</mat-icon> Email</label>
+              <div class="input-wrapper">
+                <input class="field-input" formControlName="email" type="email" placeholder="patient@email.com" id="pat-email" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><mat-icon>bed</mat-icon> Ward</label>
+              <div class="input-wrapper">
+                <select class="field-input field-select" formControlName="wardNo" id="pat-ward">
+                  <option value="">Select ward</option>
+                  <option *ngFor="let w of wards" [value]="w">{{ w }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 4: Doctor + Status -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label"><mat-icon>medical_services</mat-icon> Attending Doctor</label>
+              <div class="input-wrapper">
+                <select class="field-input field-select" formControlName="attendingDoctor" id="pat-doctor">
+                  <option value="">Select doctor</option>
+                  <option *ngFor="let d of doctors" [value]="d">{{ d }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><mat-icon>monitor_heart</mat-icon> Status</label>
+              <div class="input-wrapper">
+                <select class="field-input field-select" formControlName="status" id="pat-status">
+                  <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 5: Address (full width) -->
+          <div class="field-group">
+            <label class="field-label"><mat-icon>home</mat-icon> Address</label>
+            <div class="input-wrapper">
+              <input class="field-input" formControlName="address" placeholder="Patient address" id="pat-address" />
+            </div>
+          </div>
+
+          <!-- Row 6: Health History + Emergency Contact -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label"><mat-icon>medical_information</mat-icon> Health History</label>
+              <div class="input-wrapper">
+                <input class="field-input" formControlName="healthHistory" placeholder="Conditions, allergies…" id="pat-history" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><mat-icon>emergency</mat-icon> Emergency Contact</label>
+              <div class="input-wrapper">
+                <input class="field-input" formControlName="emergencyContact" placeholder="Emergency phone" id="pat-emergency" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button mat-raised-button color="primary" type="submit" class="submit-btn"
+                  [disabled]="isLoading || patientForm.invalid" id="submit-patient">
+            <mat-spinner *ngIf="isLoading" diameter="18"></mat-spinner>
+            <span *ngIf="!isLoading"><mat-icon>how_to_reg</mat-icon> Register Patient</span>
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Recent Patients Panel -->
+      <div class="recent-panel">
+        <div class="recent-header">
+          <h3><mat-icon>history</mat-icon> Recently Registered</h3>
+        </div>
+        <div class="recent-list" *ngIf="recentPatients.length > 0">
+          <div class="recent-item" *ngFor="let p of recentPatients">
+            <div class="r-avatar">{{ p.name.charAt(0) }}</div>
+            <div class="r-info">
+              <strong>{{ p.name }}</strong>
+              <small>{{ p.bloodGroup }} · {{ p.wardNo }} · {{ p.status | titlecase }}</small>
+            </div>
+            <span class="blood-badge">{{ p.bloodGroup }}</span>
+          </div>
+        </div>
+        <div class="recent-empty" *ngIf="recentPatients.length === 0">
+          <mat-icon>person_off</mat-icon>
+          <p>No patients registered yet</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,97 @@
+<div class="find-donors-page">
+  <div class="container">
+    <div class="page-header">
+      <h1>Find Blood Donors</h1>
+      <p>Search verified donors by blood group and city. Contact them directly for urgent requests.</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <mat-form-field appearance="outline" class="city-search">
+        <mat-label>Search by city</mat-label>
+        <input matInput [formControl]="cityControl" placeholder="e.g. Mumbai" id="donor-city-search" />
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="filter-chips">
+        <mat-chip-listbox selectable multiple>
+          <mat-chip-option *ngFor="let bg of bloodGroups"
+                           [value]="bg"
+                           [selected]="selectedGroup === bg"
+                           (click)="selectedGroup = (selectedGroup === bg ? '' : bg); search()"
+                           class="blood-chip"
+                           [id]="'chip-' + bg">
+            {{ bg }}
+          </mat-chip-option>
+        </mat-chip-listbox>
+      </div>
+
+      <mat-slide-toggle [(ngModel)]="eligibleOnly" (change)="search()" color="warn" id="eligible-toggle">
+        Eligible Only (90-day rule)
+      </mat-slide-toggle>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-row" *ngIf="isLoading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <!-- Donor Grid -->
+    <div class="donor-grid" *ngIf="!isLoading">
+      <ng-container *ngIf="donors$ | async as donors">
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="donors.length === 0">
+          <mat-icon>person_search</mat-icon>
+          <h3>No donors found</h3>
+          <p>Try a different city or blood group</p>
+        </div>
+
+        <!-- Count -->
+        <p class="result-count" *ngIf="donors.length > 0">
+          <mat-icon>people</mat-icon> {{ donors.length }} donor(s) found
+        </p>
+
+        <!-- Donor Card -->
+        <div class="donor-card" *ngFor="let donor of donors; trackBy: trackByUid"
+             [id]="'donor-' + donor.uid">
+          <div class="donor-avatar">
+            {{ donor.displayName.charAt(0).toUpperCase() }}
+          </div>
+
+          <div class="donor-info">
+            <div class="donor-name-row">
+              <h3>{{ donor.displayName }}</h3>
+              <mat-icon class="verified-icon" *ngIf="donor.isVerified"
+                        matTooltip="Verified Donor" color="primary">verified</mat-icon>
+            </div>
+            <div class="donor-meta">
+              <span><mat-icon>water_drop</mat-icon> <span class="blood-badge">{{ donor.bloodGroup }}</span></span>
+              <span><mat-icon>location_on</mat-icon> {{ donor.city }}, {{ donor.state }}</span>
+              <span><mat-icon>volunteer_activism</mat-icon> {{ donor.totalDonations }} donations</span>
+            </div>
+          </div>
+
+          <div class="donor-status">
+            <span class="status-chip" [class]="donor.isEligible ? 'normal' : 'urgent'">
+              <span class="dot" [class.pulse]="donor.isEligible"></span>
+              {{ donor.isEligible ? 'Eligible' : 'On Hold' }}
+            </span>
+            <span class="emergency-avail" *ngIf="isAvailable(donor) && donor.isEligible">
+              <mat-icon>notifications_active</mat-icon> Available
+            </span>
+          </div>
+
+          <div class="donor-actions">
+            <button mat-raised-button color="primary"
+                    [disabled]="isContacted(donor.uid) || !donor.isEligible"
+                    (click)="contactDonor(donor)"
+                    [id]="'contact-' + donor.uid">
+              <mat-icon>send</mat-icon>
+              {{ isContacted(donor.uid) ? 'Notified ✓' : 'Notify Donor' }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,223 @@
+// Re-use all shared auth layout from login
+@use '../login/login.component' as login;
+
+.register-page { @extend .auth-page; }
+
+// ---- Same custom field styles as login page ----
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    color: var(--color-primary);
+  }
+
+  .label-hint {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #1e1e1e;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(231,76,60,0.15);
+  }
+
+  &.input-error {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231,76,60,0.1);
+  }
+}
+
+.field-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 10px 16px;
+  font-size: 0.98rem;
+  color: var(--color-text);
+  font-family: var(--font-body);
+
+  &::placeholder {
+    color: rgba(255,255,255,0.28);
+  }
+}
+
+.field-select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px !important;
+
+  option {
+    background: #1e1e1e;
+    color: var(--color-text);
+  }
+}
+
+.toggle-vis {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 14px;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: color 0.2s;
+
+  &:hover { color: var(--color-text); }
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.field-error {
+  font-size: 0.78rem;
+  color: #e74c3c;
+  padding-left: 4px;
+}
+
+// ---- Form row (2 columns) ----
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+// ---- Auth form spacing ----
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+// ---- Role selector ----
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  margin-bottom: 0.25rem;
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface-2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--color-text-muted); transition: color 0.2s; }
+  strong   { display: block; font-size: 0.9rem; color: var(--color-text); }
+  small    { font-size: 0.75rem; color: var(--color-text-muted); }
+
+  &.selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-pale);
+    mat-icon { color: var(--color-primary); }
+    strong   { color: var(--color-primary); }
+  }
+
+  &:hover:not(.selected) {
+    border-color: rgba(231,76,60,0.3);
+    background: var(--color-surface-3);
+  }
+}
+
+// ---- Step indicator ----
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--color-surface-3);
+      border: 2px solid var(--color-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      color: var(--color-text-muted);
+      transition: all 0.3s;
+    }
+    .step-lbl { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+    &.active .step-num { border-color: var(--color-primary); color: var(--color-primary); }
+    &.done   .step-num { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+  }
+
+  .step-line { flex: 1; height: 2px; background: var(--color-border); }
+}
+
+// ---- Progress bar ----
+.auth-header mat-progress-bar { margin-top: 12px; border-radius: 4px; }
+
+// ---- Buttons ----
+.btn-row {
+  display: flex;
+  gap: var(--spacing-md);
+
+  .back-btn {
+    height: 44px;
+    border-radius: var(--radius-full) !important;
+    border-color: rgba(255,255,255,0.15) !important;
+    color: var(--color-text-muted) !important;
+    flex: 0 0 auto;
+    padding: 0 20px;
+  }
+}
+
+.submit-btn {
+  flex: 1;
+  height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: var(--radius-full) !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)) !important;
+  box-shadow: var(--shadow-red);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  mat-icon { margin-right: 6px; }
+
+  &:hover:not([disabled]) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 32px rgba(231,76,60,0.35);
+  }
+}

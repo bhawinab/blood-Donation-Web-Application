@@ -1,0 +1,109 @@
+<div class="manage-staff-page">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1><mat-icon>badge</mat-icon> Manage Staff</h1>
+        <p>Appoint, view, and manage staff members who can register patients.</p>
+      </div>
+      <button mat-raised-button color="primary" (click)="toggleForm()" class="appoint-btn" id="toggle-staff-form">
+        <mat-icon>{{ showAddForm ? 'close' : 'person_add' }}</mat-icon>
+        {{ showAddForm ? 'Cancel' : 'Appoint Staff' }}
+      </button>
+    </div>
+
+    <!-- Add Staff Form -->
+    <div class="add-staff-panel" *ngIf="showAddForm">
+      <h3><mat-icon>person_add</mat-icon> Appoint New Staff Member</h3>
+      <form [formGroup]="staffForm" (ngSubmit)="onSubmit()" class="staff-form">
+        <div class="form-row-2">
+
+          <div class="field-group">
+            <label class="field-label"><mat-icon>person</mat-icon> Full Name</label>
+            <div class="input-wrapper" [class.input-error]="staffForm.get('displayName')?.invalid && staffForm.get('displayName')?.touched">
+              <input class="field-input" formControlName="displayName" placeholder="Enter full name" id="staff-name" />
+            </div>
+            <span class="field-error" *ngIf="staffForm.get('displayName')?.touched && staffForm.get('displayName')?.hasError('required')">
+              Name is required
+            </span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label"><mat-icon>mail</mat-icon> Email</label>
+            <div class="input-wrapper" [class.input-error]="staffForm.get('email')?.invalid && staffForm.get('email')?.touched">
+              <input class="field-input" formControlName="email" type="email" placeholder="staff@bloodlink.com" id="staff-email" />
+            </div>
+            <span class="field-error" *ngIf="staffForm.get('email')?.touched && staffForm.get('email')?.hasError('required')">
+              Email is required
+            </span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label"><mat-icon>phone</mat-icon> Phone</label>
+            <div class="input-wrapper" [class.input-error]="staffForm.get('phone')?.invalid && staffForm.get('phone')?.touched">
+              <input class="field-input" formControlName="phone" placeholder="10-digit number" id="staff-phone" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label"><mat-icon>domain</mat-icon> Department</label>
+            <div class="input-wrapper">
+              <select class="field-input field-select" formControlName="department" id="staff-dept">
+                <option value="">Select department</option>
+                <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit" class="submit-btn"
+                  [disabled]="isLoading || staffForm.invalid" id="submit-staff">
+            <mat-spinner *ngIf="isLoading" diameter="18"></mat-spinner>
+            <span *ngIf="!isLoading"><mat-icon>how_to_reg</mat-icon> Appoint Staff</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Staff Count -->
+    <p class="result-count">
+      <mat-icon>people</mat-icon>
+      {{ staffMembers.length }} staff member(s)
+      <span class="hint">· Default password: password123</span>
+    </p>
+
+    <!-- Staff Grid -->
+    <div class="staff-grid" *ngIf="staffMembers.length > 0">
+      <div class="staff-card" *ngFor="let s of staffMembers">
+        <div class="staff-card-top">
+          <div class="staff-avatar">{{ s.displayName.charAt(0).toUpperCase() }}</div>
+          <div class="staff-info">
+            <strong>{{ s.displayName }}</strong>
+            <small>{{ s.email }}</small>
+          </div>
+          <button mat-icon-button class="remove-btn" (click)="removeStaff(s)" matTooltip="Remove staff" [id]="'remove-' + s.uid">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </div>
+        <div class="staff-card-meta">
+          <span><mat-icon>phone</mat-icon> {{ s.phone || 'N/A' }}</span>
+          <span><mat-icon>calendar_today</mat-icon> {{ s.createdAt | date:'MMM d, yyyy' }}</span>
+        </div>
+        <div class="staff-role-badge">
+          <mat-icon>verified_user</mat-icon> Staff
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="staffMembers.length === 0">
+      <mat-icon>group_add</mat-icon>
+      <h3>No Staff Appointed Yet</h3>
+      <p>Click "Appoint Staff" to add a staff member who can register patients.</p>
+    </div>
+
+  </div>
+</div>

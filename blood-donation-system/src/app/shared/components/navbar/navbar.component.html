@@ -1,0 +1,129 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <!-- Brand -->
+    <a class="brand" routerLink="/">
+      <div class="brand-icon">
+        <mat-icon>water_drop</mat-icon>
+      </div>
+      <span class="brand-text">Blood<span>Link</span></span>
+    </a>
+
+    <!-- Navigation Links -->
+    <div class="nav-links" *ngIf="authService.isLoggedIn">
+
+      <!-- Admin Links -->
+      <ng-container *ngIf="authService.isAdmin()">
+        <a mat-button routerLink="/admin/dashboard" routerLinkActive="active">
+          <mat-icon>dashboard</mat-icon> Dashboard
+        </a>
+        <a mat-button routerLink="/admin/patients" routerLinkActive="active">
+          <mat-icon>person_search</mat-icon> Patients
+        </a>
+        <a mat-button routerLink="/admin/inventory" routerLinkActive="active">
+          <mat-icon>inventory_2</mat-icon> Inventory
+        </a>
+        <a mat-button routerLink="/admin/staff" routerLinkActive="active">
+          <mat-icon>badge</mat-icon> Staff
+        </a>
+        <a mat-button routerLink="/admin/donors" routerLinkActive="active">
+          <mat-icon>group</mat-icon> Donors
+        </a>
+        <a mat-button routerLink="/admin/requests" routerLinkActive="active">
+          <mat-icon>assignment</mat-icon> Requests
+        </a>
+      </ng-container>
+
+      <!-- Staff Links -->
+      <ng-container *ngIf="authService.isStaff()">
+        <a mat-button routerLink="/admin/register-patient" routerLinkActive="active">
+          <mat-icon>person_add</mat-icon> Register Patient
+        </a>
+        <a mat-button routerLink="/admin/patients" routerLinkActive="active">
+          <mat-icon>person_search</mat-icon> Patients
+        </a>
+      </ng-container>
+
+      <!-- Donor Links -->
+      <ng-container *ngIf="authService.isDonor()">
+        <a mat-button routerLink="/donor/profile" routerLinkActive="active">
+          <mat-icon>person</mat-icon> My Profile
+        </a>
+        <a mat-button routerLink="/donor/history" routerLinkActive="active">
+          <mat-icon>history</mat-icon> History
+        </a>
+        <a mat-button routerLink="/recipient/live-feed" routerLinkActive="active">
+          <mat-icon>favorite</mat-icon> Live Needs
+        </a>
+      </ng-container>
+
+      <!-- Recipient Links -->
+      <ng-container *ngIf="authService.isRecipient()">
+        <a mat-button routerLink="/recipient/live-feed" routerLinkActive="active">
+          <mat-icon>radio_button_checked</mat-icon> Live Feed
+        </a>
+        <a mat-button routerLink="/recipient/post-request" routerLinkActive="active">
+          <mat-icon>add_circle</mat-icon> Post Request
+        </a>
+        <a mat-button routerLink="/recipient/find-donors" routerLinkActive="active">
+          <mat-icon>search</mat-icon> Find Donors
+        </a>
+      </ng-container>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="nav-actions" *ngIf="authService.isLoggedIn">
+      <!-- Role Badge -->
+      <span class="role-badge" *ngIf="authService.currentUser as user">
+        {{ roleLabel }}
+      </span>
+
+      <!-- Notification Bell -->
+      <button mat-icon-button class="notif-btn"
+              [matBadge]="notificationService.unreadCount || null"
+              matBadgeColor="warn"
+              matTooltip="Notifications"
+              [matMenuTriggerFor]="notifMenu">
+        <mat-icon>notifications</mat-icon>
+      </button>
+
+      <mat-menu #notifMenu="matMenu" class="notif-menu">
+        <div class="notif-header">
+          <span>Notifications</span>
+          <button mat-button (click)="notificationService.markAllRead()">Mark all read</button>
+        </div>
+        <mat-divider></mat-divider>
+        <div class="notif-list">
+          <div *ngFor="let n of notificationService.notifications$ | async | slice:0:5"
+               class="notif-item" [class.unread]="!n.read">
+            <span class="notif-dot" [class]="n.type"></span>
+            <div class="notif-content">
+              <p>{{ n.message }}</p>
+              <small>{{ n.timestamp | timeAgo }}</small>
+            </div>
+          </div>
+          <p class="notif-empty" *ngIf="!(notificationService.notifications$ | async)?.length">
+            No notifications yet
+          </p>
+        </div>
+      </mat-menu>
+
+      <!-- User Menu -->
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" class="avatar-btn"
+              *ngIf="authService.currentUser as user">
+        <div class="avatar">{{ user.displayName.charAt(0).toUpperCase() }}</div>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <div class="user-menu-header" *ngIf="authService.currentUser as user">
+          <strong>{{ user.displayName }}</strong>
+          <small>{{ user.email }}</small>
+        </div>
+        <mat-divider></mat-divider>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()" class="logout-item">
+          <mat-icon>logout</mat-icon> Sign Out
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</nav>

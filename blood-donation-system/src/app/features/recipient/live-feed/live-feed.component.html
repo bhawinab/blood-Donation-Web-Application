@@ -1,0 +1,165 @@
+<div class="live-feed-page">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-left">
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          <span>LIVE</span>
+        </div>
+        <h1>Blood Requests Feed</h1>
+        <p>Real-time blood requests from hospitals and recipients across India</p>
+      </div>
+      <div class="header-stats">
+        <div class="mini-stat">
+          <mat-icon>assignment</mat-icon>
+          <div>
+            <span class="val">{{ totalOpen }}</span>
+            <span class="lbl">Open Requests</span>
+          </div>
+        </div>
+        <div class="mini-stat critical">
+          <mat-icon>emergency</mat-icon>
+          <div>
+            <span class="val">{{ criticalCount }}</span>
+            <span class="lbl">Critical</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filter-bar" [formGroup]="filterForm">
+      <mat-form-field appearance="outline" class="filter-search">
+        <mat-label>Search hospital or city</mat-label>
+        <input matInput formControlName="searchTerm" id="feed-search" />
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-select">
+        <mat-label>Blood Group</mat-label>
+        <mat-select formControlName="bloodGroup" id="feed-blood-group">
+          <mat-option value="">All Groups</mat-option>
+          <mat-option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-select">
+        <mat-label>Urgency</mat-label>
+        <mat-select formControlName="urgency" id="feed-urgency">
+          <mat-option value="all">All</mat-option>
+          <mat-option value="critical">🔴 Critical</mat-option>
+          <mat-option value="urgent">🟠 Urgent</mat-option>
+          <mat-option value="normal">🟢 Normal</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-city">
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city" id="feed-city" />
+        <mat-icon matPrefix>location_on</mat-icon>
+      </mat-form-field>
+
+      <button mat-stroked-button (click)="clearFilters()" class="clear-btn" id="feed-clear">
+        <mat-icon>clear</mat-icon> Clear
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Connecting to live feed...</p>
+    </div>
+
+    <!-- Feed Grid -->
+    <div class="feed-grid" *ngIf="!isLoading">
+      <ng-container *ngIf="filteredRequests$ | async as requests">
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="requests.length === 0">
+          <mat-icon>search_off</mat-icon>
+          <h3>No matching requests</h3>
+          <p>Try adjusting your filters or check back shortly.</p>
+          <button mat-raised-button color="primary" (click)="clearFilters()">Clear Filters</button>
+        </div>
+
+        <!-- Request Cards -->
+        <div *ngFor="let req of requests; trackBy: trackById"
+             class="request-card"
+             [class.urgency-critical]="req.urgency === 'critical'"
+             [class.urgency-urgent]="req.urgency === 'urgent'"
+             [class.is-new]="isNew(req.id)"
+             id="request-{{ req.id }}">
+
+          <!-- New Badge -->
+          <div class="new-badge" *ngIf="isNew(req.id)">NEW</div>
+
+          <!-- Card Header -->
+          <div class="card-header">
+            <div class="blood-group-display">
+              <span>{{ req.bloodGroup }}</span>
+            </div>
+            <div class="urgency-badge" [class]="req.urgency">
+              <mat-icon>{{ urgencyIcon(req.urgency) }}</mat-icon>
+              {{ req.urgency | titlecase }}
+            </div>
+          </div>
+
+          <!-- Hospital Info -->
+          <div class="card-body">
+            <h3 class="hospital-name">{{ req.hospitalName }}</h3>
+            <div class="info-row">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ req.city }}, {{ req.state }}</span>
+            </div>
+            <div class="info-row">
+              <mat-icon>person</mat-icon>
+              <span>{{ req.recipientName }}</span>
+            </div>
+            <div class="info-row">
+              <mat-icon>phone</mat-icon>
+              <span>{{ req.recipientPhone }}</span>
+            </div>
+            <p class="notes" *ngIf="req.notes">{{ req.notes }}</p>
+          </div>
+
+          <!-- Card Stats -->
+          <div class="card-stats">
+            <div class="stat">
+              <span class="stat-value">{{ req.unitsRequired }}</span>
+              <span class="stat-label">Units Needed</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ req.respondedDonors?.length || 0 }}</span>
+              <span class="stat-label">Responded</span>
+            </div>
+            <div class="stat deadline" [class.overdue]="req.requiredBy < today">
+              <span class="stat-value">{{ req.requiredBy | date:'MMM d' }}</span>
+              <span class="stat-label">Required By</span>
+            </div>
+          </div>
+
+          <!-- Card Footer -->
+          <div class="card-footer">
+            <span class="time-ago">
+              <mat-icon>schedule</mat-icon>
+              {{ req.createdAt | timeAgo }}
+            </span>
+            <div class="card-actions">
+              <button mat-stroked-button
+                      [disabled]="req.respondedDonors?.includes(authService.currentUser?.uid || '')"
+                      (click)="respondToRequest(req)"
+                      class="respond-btn"
+                      [id]="'respond-' + req.id">
+                <mat-icon>favorite</mat-icon>
+                {{ req.respondedDonors?.includes(authService.currentUser?.uid || '') ? 'Responded ✓' : 'I Can Donate' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- Helper property for template -->
+<ng-template #todayRef let-today="today">{{ today }}</ng-template>

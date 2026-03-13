@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth()      { return request.auth != null; }
+    function isOwner(uid)  { return request.auth.uid == uid; }
+    function role()        { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin()     { return isAuth() && role() == 'admin'; }
+    function isDonor()     { return isAuth() && role() == 'donor'; }
+    function isRecipient() { return isAuth() && role() == 'recipient'; }
+
+    // Users collection
+    match /users/{uid} {
+      allow read:   if isAuth();
+      allow create: if isAuth() && isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Blood requests — anyone authenticated can read, recipients/admins create, admin can update
+    match /bloodRequests/{requestId} {
+      allow read:   if isAuth();
+      allow create: if isRecipient() || isAdmin();
+      allow update: if isAdmin()
+                    || (isDonor() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['respondedDonors','updatedAt']))
+                    || isOwner(resource.data.recipientId);
+      allow delete: if isAdmin();
+    }
+
+    // Blood stock — admin full control, others read-only
+    match /bloodStock/{stockId} {
+      allow read:   if isAuth();
+      allow write:  if isAdmin();
+    }
+
+    // Blood banks — read for all auth users, write admin only
+    match /bloodBanks/{bankId} {
+      allow read:  if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // Donation history — donor owns, admin reads all
+    match /donationHistory/{histId} {
+      allow read:   if isAdmin() || isOwner(resource.data.donorId);
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

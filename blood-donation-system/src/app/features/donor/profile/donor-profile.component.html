@@ -1,0 +1,179 @@
+<div class="profile-page">
+  <div class="container">
+    <div class="profile-layout">
+
+      <!-- Left: Profile Card -->
+      <aside class="profile-card-aside">
+        <div class="profile-card">
+          <!-- Avatar -->
+          <div class="profile-avatar">
+            <span>{{ user.displayName.charAt(0).toUpperCase() }}</span>
+            <div class="avatar-ring" [class.eligible]="eligibility.isEligible"></div>
+          </div>
+          <h2 class="profile-name">{{ user.displayName }}</h2>
+          <span class="profile-role">Blood Donor</span>
+
+          <div class="blood-group-hero">
+            <span class="bg-type">{{ user.bloodGroup }}</span>
+          </div>
+
+          <!-- Eligibility Status -->
+          <div class="eligibility-card" [class.eligible]="eligibility.isEligible" [class.ineligible]="!eligibility.isEligible">
+            <div class="elig-header">
+              <mat-icon>{{ eligibility.isEligible ? 'check_circle' : 'schedule' }}</mat-icon>
+              <span>{{ eligibility.isEligible ? 'Ready to Donate!' : 'On Cooldown' }}</span>
+            </div>
+
+            <div class="elig-progress-ring">
+              <svg viewBox="0 0 80 80" class="ring-svg">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+                <circle cx="40" cy="40" r="34" fill="none"
+                        [attr.stroke]="eligibility.isEligible ? '#27ae60' : '#e74c3c'"
+                        stroke-width="6" stroke-linecap="round"
+                        [attr.stroke-dasharray]="213.6"
+                        [attr.stroke-dashoffset]="213.6 - (213.6 * eligibilityPercent / 100)"
+                        transform="rotate(-90 40 40)"/>
+              </svg>
+              <div class="ring-label">
+                <span class="ring-value">{{ eligibilityPercent }}%</span>
+                <span class="ring-sub">{{ eligibility.isEligible ? 'Ready' : 'Recovery' }}</span>
+              </div>
+            </div>
+
+            <div class="elig-details">
+              <div *ngIf="eligibility.lastDonationDate" class="elig-row">
+                <mat-icon>calendar_today</mat-icon>
+                <span>Last donation: {{ eligibility.lastDonationDate | date:'MMM d, y' }}</span>
+              </div>
+              <div *ngIf="!eligibility.isEligible" class="elig-row">
+                <mat-icon>timer</mat-icon>
+                <span>{{ eligibility.daysRemaining }} days remaining</span>
+              </div>
+              <div *ngIf="eligibility.nextEligibleDate && !eligibility.isEligible" class="elig-row">
+                <mat-icon>event_available</mat-icon>
+                <span>Next eligible: {{ eligibility.nextEligibleDate | date:'MMM d, y' }}</span>
+              </div>
+              <div *ngIf="!eligibility.lastDonationDate" class="elig-row">
+                <mat-icon>favorite</mat-icon>
+                <span>Ready for your first donation!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="profile-stats">
+            <div class="p-stat">
+              <span class="p-val">{{ user.totalDonations }}</span>
+              <span class="p-lbl">Donations</span>
+            </div>
+            <div class="p-stat">
+              <span class="p-val" [style.color]="user.isVerified ? 'var(--color-normal)' : 'var(--color-urgent)'">
+                {{ user.isVerified ? '✓' : '·' }}
+              </span>
+              <span class="p-lbl">{{ user.isVerified ? 'Verified' : 'Pending' }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Details -->
+      <div class="profile-details">
+        <div class="details-header">
+          <h3>Personal Information</h3>
+          <button mat-stroked-button *ngIf="!isEditing" (click)="isEditing = true" id="edit-profile-btn">
+            <mat-icon>edit</mat-icon> Edit Profile
+          </button>
+        </div>
+
+        <!-- View Mode -->
+        <div class="info-grid" *ngIf="!isEditing">
+          <div class="info-field">
+            <label>Full Name</label>
+            <span>{{ user.displayName }}</span>
+          </div>
+          <div class="info-field">
+            <label>Email</label>
+            <span>{{ user.email }}</span>
+          </div>
+          <div class="info-field">
+            <label>Phone</label>
+            <span>{{ user.phone || 'Not set' }}</span>
+          </div>
+          <div class="info-field">
+            <label>Blood Group</label>
+            <span class="blood-badge">{{ user.bloodGroup }}</span>
+          </div>
+          <div class="info-field">
+            <label>City</label>
+            <span>{{ user.city }}</span>
+          </div>
+          <div class="info-field">
+            <label>State</label>
+            <span>{{ user.state }}</span>
+          </div>
+          <div class="info-field full-width">
+            <label>Address</label>
+            <span>{{ user.address || 'Not set' }}</span>
+          </div>
+          <div class="info-field">
+            <label>Emergency Availability</label>
+            <span class="status-chip" [class]="(user | json).includes('availableForEmergency') ? 'normal' : 'low'">
+              Available for Emergency
+            </span>
+          </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="edit-form" *ngIf="isEditing">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Full Name</mat-label>
+              <input matInput formControlName="displayName" id="profile-name" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="phone" id="profile-phone" />
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Blood Group</mat-label>
+              <mat-select formControlName="bloodGroup" id="profile-blood-group">
+                <mat-option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>City</mat-label>
+              <input matInput formControlName="city" id="profile-city" />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>State</mat-label>
+            <mat-select formControlName="state" id="profile-state">
+              <mat-option *ngFor="let s of indianStates" [value]="s">{{ s }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Address</mat-label>
+            <textarea matInput formControlName="address" rows="2" id="profile-address"></textarea>
+          </mat-form-field>
+
+          <mat-slide-toggle formControlName="availableForEmergency" color="warn" id="profile-emergency">
+            Available for Emergency Donation
+          </mat-slide-toggle>
+
+          <div class="edit-actions">
+            <button mat-stroked-button type="button" (click)="cancelEdit()">Cancel</button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="isSaving" id="profile-save">
+              <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+              <span *ngIf="!isSaving"><mat-icon>save</mat-icon> Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

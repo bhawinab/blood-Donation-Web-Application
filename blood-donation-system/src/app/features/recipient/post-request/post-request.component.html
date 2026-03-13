@@ -1,0 +1,176 @@
+<div class="post-request-page">
+  <div class="container">
+    <!-- Success State -->
+    <div class="success-screen" *ngIf="isSubmitted">
+      <div class="success-icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <h2>Request Posted Successfully!</h2>
+      <p>Your blood request has been posted to the live feed. Matching donors in your area will be notified immediately.</p>
+      <div class="success-id">
+        Request ID: <strong>{{ submittedRequestId | slice:0:8 }}...</strong>
+      </div>
+      <div class="success-actions">
+        <button mat-raised-button color="primary" (click)="goToFeed()" id="go-to-feed">
+          <mat-icon>radio_button_checked</mat-icon> View Live Feed
+        </button>
+        <button mat-stroked-button (click)="postAnother()" id="post-another">
+          <mat-icon>add</mat-icon> Post Another
+        </button>
+      </div>
+    </div>
+
+    <!-- Form State -->
+    <ng-container *ngIf="!isSubmitted">
+      <div class="page-header">
+        <h1>Post Blood Request</h1>
+        <p>Fill in the details below to post an urgent request visible to all registered donors</p>
+      </div>
+
+      <div class="form-layout">
+        <!-- Main Form -->
+        <form [formGroup]="requestForm" (ngSubmit)="onSubmit()" class="request-form">
+
+          <!-- Hospital Details Card -->
+          <div class="form-card">
+            <div class="form-card-header">
+              <mat-icon>local_hospital</mat-icon>
+              <h3>Hospital / Location Details</h3>
+            </div>
+            <div class="form-card-body">
+              <mat-form-field appearance="outline">
+                <mat-label>Hospital / Organization Name</mat-label>
+                <input matInput formControlName="hospitalName" id="req-hospital" />
+                <mat-icon matPrefix>business</mat-icon>
+                <mat-error>Hospital name is required</mat-error>
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Contact Person</mat-label>
+                  <input matInput formControlName="recipientName" id="req-name" />
+                  <mat-icon matPrefix>person</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Phone Number</mat-label>
+                  <input matInput formControlName="recipientPhone" id="req-phone" />
+                  <mat-icon matPrefix>phone</mat-icon>
+                  <mat-error>Enter valid 10-digit number</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>City</mat-label>
+                  <input matInput formControlName="city" id="req-city" />
+                  <mat-icon matPrefix>location_city</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>State</mat-label>
+                  <mat-select formControlName="state" id="req-state">
+                    <mat-option *ngFor="let s of indianStates" [value]="s">{{ s }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Full Address</mat-label>
+                <textarea matInput formControlName="address" rows="2" id="req-address"></textarea>
+                <mat-icon matPrefix>home</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Blood Requirement Card -->
+          <div class="form-card">
+            <div class="form-card-header">
+              <mat-icon>water_drop</mat-icon>
+              <h3>Blood Requirement</h3>
+            </div>
+            <div class="form-card-body">
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Blood Group Required</mat-label>
+                  <mat-select formControlName="bloodGroup" id="req-blood-group">
+                    <mat-option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</mat-option>
+                  </mat-select>
+                  <mat-icon matPrefix>water_drop</mat-icon>
+                  <mat-error>Blood group is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Units Required</mat-label>
+                  <input matInput type="number" formControlName="unitsRequired" min="1" max="20" id="req-units" />
+                  <mat-icon matPrefix>science</mat-icon>
+                  <mat-hint>Max 20 units</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Required By Date</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="requiredBy"
+                       [min]="minDate" id="req-date" />
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-icon matPrefix>calendar_today</mat-icon>
+                <mat-error>Please select a required date</mat-error>
+              </mat-form-field>
+
+              <!-- Urgency Selector -->
+              <div class="urgency-label">Urgency Level</div>
+              <div class="urgency-grid">
+                <div *ngFor="let u of urgencyOptions"
+                     class="urgency-card"
+                     [class.selected]="requestForm.get('urgency')?.value === u.value"
+                     [style.--urgency-color]="u.color"
+                     (click)="setUrgency(u.value)"
+                     [id]="'urgency-' + u.value">
+                  <mat-icon>{{ u.icon }}</mat-icon>
+                  <strong>{{ u.label }}</strong>
+                  <small>{{ u.desc }}</small>
+                </div>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Additional Notes (optional)</mat-label>
+                <textarea matInput formControlName="notes" rows="3"
+                          placeholder="Patient condition, ward number, etc." id="req-notes"></textarea>
+                <mat-icon matPrefix>notes</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <button mat-raised-button color="primary" type="submit" class="submit-btn"
+                  [disabled]="isLoading" id="req-submit">
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+            <span *ngIf="!isLoading">
+              <mat-icon>send</mat-icon> Post Blood Request
+            </span>
+          </button>
+        </form>
+
+        <!-- Side Info Panel -->
+        <aside class="info-panel">
+          <div class="info-card tip">
+            <mat-icon>lightbulb</mat-icon>
+            <h4>How it works</h4>
+            <ol>
+              <li>Fill in your blood requirement details</li>
+              <li>Your request goes live instantly</li>
+              <li>Donors matching your blood group are notified</li>
+              <li>Donors respond and contact you directly</li>
+            </ol>
+          </div>
+
+          <div class="info-card blood-compat" *ngIf="requestForm.get('bloodGroup')?.value as bg">
+            <mat-icon>water_drop</mat-icon>
+            <h4>Compatible Donors for {{ bg }}</h4>
+            <div class="compat-tags">
+              <span class="blood-badge" *ngFor="let d of getCompatible(bg)">{{ d }}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </ng-container>
+  </div>
+</div>

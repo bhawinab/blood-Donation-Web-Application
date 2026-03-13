@@ -1,0 +1,186 @@
+<div class="auth-page register-page">
+  <div class="auth-left">
+    <div class="hero-content">
+      <div class="hero-icon"><mat-icon>water_drop</mat-icon></div>
+      <h1>Join BloodLink</h1>
+      <p>Be part of a community saving lives every day. Register as a donor or recipient hospital.</p>
+      <div class="step-indicator">
+        <div class="step" *ngFor="let s of [1,2]" [class.active]="currentStep >= s" [class.done]="currentStep > s">
+          <span class="step-num">{{ s }}</span>
+          <span class="step-lbl">{{ s === 1 ? 'Identity' : 'Account' }}</span>
+        </div>
+        <div class="step-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Create Account</h2>
+        <p>Step {{ currentStep }} of {{ totalSteps }} — {{ currentStep === 1 ? 'Personal Details' : 'Credentials' }}</p>
+        <mat-progress-bar mode="determinate" [value]="(currentStep / totalSteps) * 100"></mat-progress-bar>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+
+        <!-- ======== STEP 1 ======== -->
+        <ng-container *ngIf="currentStep === 1">
+
+          <!-- Role Selection -->
+          <div class="role-selector">
+            <div class="role-option" *ngFor="let r of roles"
+                 [class.selected]="registerForm.get('role')?.value === r.value"
+                 (click)="selectRole(r.value)">
+              <mat-icon>{{ r.icon }}</mat-icon>
+              <div>
+                <strong>{{ r.label }}</strong>
+                <small>{{ r.desc }}</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Name -->
+          <div class="field-group">
+            <label class="field-label" for="reg-name">
+              <mat-icon>person_outline</mat-icon> Full Name
+            </label>
+            <div class="input-wrapper" [class.input-error]="registerForm.get('displayName')?.invalid && registerForm.get('displayName')?.touched">
+              <input class="field-input" formControlName="displayName" id="reg-name" placeholder="e.g. Arjun Sharma" />
+            </div>
+            <span class="field-error" *ngIf="registerForm.get('displayName')?.touched && registerForm.get('displayName')?.invalid">
+              Minimum 3 characters required
+            </span>
+          </div>
+
+          <!-- Blood Group + Phone -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label" for="reg-blood-group">
+                <mat-icon>water_drop</mat-icon> Blood Group
+              </label>
+              <div class="input-wrapper">
+                <select class="field-input field-select" formControlName="bloodGroup" id="reg-blood-group">
+                  <option value="" disabled>Select group</option>
+                  <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="reg-phone">
+                <mat-icon>phone</mat-icon> Phone
+              </label>
+              <div class="input-wrapper" [class.input-error]="registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched">
+                <input class="field-input" formControlName="phone" id="reg-phone" placeholder="10-digit number" />
+              </div>
+              <span class="field-error" *ngIf="registerForm.get('phone')?.touched && registerForm.get('phone')?.invalid">
+                Enter valid 10-digit number
+              </span>
+            </div>
+          </div>
+
+          <!-- City + State -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label" for="reg-city">
+                <mat-icon>location_city</mat-icon> City
+              </label>
+              <div class="input-wrapper">
+                <input class="field-input" formControlName="city" id="reg-city" placeholder="e.g. Mumbai" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="reg-state">
+                <mat-icon>map</mat-icon> State
+              </label>
+              <div class="input-wrapper">
+                <select class="field-input field-select" formControlName="state" id="reg-state">
+                  <option value="" disabled>Select state</option>
+                  <option *ngFor="let s of indianStates" [value]="s">{{ s }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="field-group">
+            <label class="field-label" for="reg-address">
+              <mat-icon>home</mat-icon> Address
+            </label>
+            <div class="input-wrapper">
+              <input class="field-input" formControlName="address" id="reg-address" placeholder="Street, Area" />
+            </div>
+          </div>
+
+          <button mat-raised-button color="primary" type="button" class="submit-btn" (click)="nextStep()">
+            Next <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </ng-container>
+
+        <!-- ======== STEP 2 ======== -->
+        <ng-container *ngIf="currentStep === 2">
+
+          <!-- Email -->
+          <div class="field-group">
+            <label class="field-label" for="reg-email">
+              <mat-icon>mail_outline</mat-icon> Email Address
+            </label>
+            <div class="input-wrapper" [class.input-error]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+              <input class="field-input" type="email" formControlName="email" id="reg-email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <span class="field-error" *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid">
+              Enter a valid email address
+            </span>
+          </div>
+
+          <!-- Password -->
+          <div class="field-group">
+            <label class="field-label" for="reg-password">
+              <mat-icon>lock_outline</mat-icon> Password
+              <span class="label-hint">min 8 characters</span>
+            </label>
+            <div class="input-wrapper" [class.input-error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+              <input class="field-input" [type]="hidePassword ? 'password' : 'text'"
+                     formControlName="password" id="reg-password" placeholder="Create a strong password" />
+              <button type="button" class="toggle-vis" (click)="hidePassword = !hidePassword" tabindex="-1">
+                <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="field-group">
+            <label class="field-label" for="reg-confirm-password">
+              <mat-icon>lock</mat-icon> Confirm Password
+            </label>
+            <div class="input-wrapper" [class.input-error]="registerForm.hasError('mismatch') && registerForm.get('confirmPass')?.touched">
+              <input class="field-input" [type]="hidePassword ? 'password' : 'text'"
+                     formControlName="confirmPass" id="reg-confirm-password" placeholder="Repeat your password" />
+            </div>
+            <span class="field-error" *ngIf="registerForm.get('confirmPass')?.touched && registerForm.hasError('mismatch')">
+              Passwords do not match
+            </span>
+          </div>
+
+          <div class="btn-row">
+            <button mat-stroked-button type="button" (click)="prevStep()" class="back-btn">
+              <mat-icon>arrow_back</mat-icon> Back
+            </button>
+            <button mat-raised-button color="primary" type="submit" class="submit-btn"
+                    [disabled]="isLoading || registerForm.invalid" id="reg-submit">
+              <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+              <span *ngIf="!isLoading"><mat-icon>how_to_reg</mat-icon> Create Account</span>
+            </button>
+          </div>
+        </ng-container>
+
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a routerLink="/auth/login">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>

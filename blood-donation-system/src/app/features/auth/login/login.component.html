@@ -1,0 +1,109 @@
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="hero-content">
+      <div class="hero-icon">
+        <mat-icon>water_drop</mat-icon>
+      </div>
+      <h1>BloodLink</h1>
+      <p>Every drop counts. Connect donors with hospitals in real time and save lives.</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="stat-num">10K+</span>
+          <span class="stat-lbl">Registered Donors</span>
+        </div>
+        <div class="hero-stat">
+          <span class="stat-num">500+</span>
+          <span class="stat-lbl">Lives Saved</span>
+        </div>
+        <div class="hero-stat">
+          <span class="stat-num">50+</span>
+          <span class="stat-lbl">Blood Banks</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Welcome back</h2>
+        <p>Sign in to your BloodLink account</p>
+      </div>
+
+      <!-- Quick Login Buttons -->
+      <div class="quick-login">
+        <p class="quick-label"><mat-icon>bolt</mat-icon> Quick Login (Demo)</p>
+        <div class="quick-btns">
+          <button type="button" class="quick-btn admin" (click)="fillCredentials('admin@bloodlink.com')" id="quick-admin">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Admin</span>
+          </button>
+          <button type="button" class="quick-btn staff" (click)="fillCredentials('staff@bloodlink.com')" id="quick-staff">
+            <mat-icon>badge</mat-icon>
+            <span>Staff</span>
+          </button>
+        </div>
+        <small class="quick-hint">Password: <code>password123</code></small>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+
+        <!-- Email Field -->
+        <div class="field-group">
+          <label class="field-label" for="login-email">
+            <mat-icon>mail_outline</mat-icon> Email Address
+          </label>
+          <div class="input-wrapper" [class.input-error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="admin@bloodlink.com"
+              id="login-email"
+              class="field-input"
+              autocomplete="email" />
+          </div>
+          <span class="field-error" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('required')">
+            Email is required
+          </span>
+          <span class="field-error" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('email')">
+            Enter a valid email address
+          </span>
+        </div>
+
+        <!-- Password Field -->
+        <div class="field-group">
+          <label class="field-label" for="login-password">
+            <mat-icon>lock_outline</mat-icon> Password
+          </label>
+          <div class="input-wrapper" [class.input-error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            <input
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="password"
+              placeholder="Enter your password"
+              id="login-password"
+              class="field-input"
+              autocomplete="current-password" />
+            <button type="button" class="toggle-vis" (click)="hidePassword = !hidePassword" tabindex="-1">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+          <span class="field-error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')">
+            Password is required
+          </span>
+        </div>
+
+        <button mat-raised-button color="primary" type="submit" class="submit-btn"
+                [disabled]="isLoading || loginForm.invalid" id="login-submit">
+          <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+          <span *ngIf="!isLoading">
+            <mat-icon>login</mat-icon> Sign In
+          </span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Don't have an account? <a routerLink="/auth/register">Create one</a></p>
+      </div>
+    </div>
+  </div>
+</div>

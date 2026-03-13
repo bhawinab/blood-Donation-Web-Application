@@ -1,0 +1,219 @@
+<div class="patient-search-page">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1><mat-icon>person_search</mat-icon> Patient Search</h1>
+        <p>Search, filter, and manage patient records. Sensitive data access is audit-logged.</p>
+      </div>
+      <div class="header-meta">
+        <mat-icon class="shield-icon">security</mat-icon>
+        <span>HIPAA-compliant access control active</span>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar">
+      <!-- Debounced text search -->
+      <div class="search-input-wrap">
+        <mat-icon class="search-ico">search</mat-icon>
+        <input
+          [formControl]="searchCtrl"
+          class="search-input"
+          placeholder="Search by name, ID, blood group, doctor…"
+          id="patient-search-input"
+          autocomplete="off" />
+        <button class="clear-btn" *ngIf="searchCtrl.value" (click)="searchCtrl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Blood Group filter -->
+      <div class="filter-select-wrap">
+        <mat-icon>water_drop</mat-icon>
+        <select [formControl]="bloodGroupCtrl" class="filter-select" id="patient-bg-filter">
+          <option value="">All Blood Groups</option>
+          <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+        </select>
+      </div>
+
+      <!-- Status filter -->
+      <div class="filter-select-wrap">
+        <mat-icon>local_hospital</mat-icon>
+        <select [formControl]="statusCtrl" class="filter-select" id="patient-status-filter">
+          <option value="">All Statuses</option>
+          <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+        </select>
+      </div>
+
+      <button mat-stroked-button class="clear-all-btn" (click)="clearFilters()" id="clear-filters">
+        <mat-icon>filter_alt_off</mat-icon> Clear
+      </button>
+    </div>
+
+    <!-- Results count -->
+    <p class="result-count">
+      <mat-icon>people</mat-icon>
+      {{ totalCount }} patient(s) found
+      <span class="debounce-note">· Search has 400ms debounce</span>
+    </p>
+
+    <!-- Loading -->
+    <div class="loading-row" *ngIf="isLoading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-container" *ngIf="!isLoading">
+      <table mat-table [dataSource]="dataSource" matSort (matSortChange)="onSortChange($event)"
+             class="patient-table" multiTemplateDataRows>
+
+        <!-- Name -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Patient Name</th>
+          <td mat-cell *matCellDef="let p">
+            <div class="name-cell">
+              <div class="avatar">{{ p.name.charAt(0) }}</div>
+              <div>
+                <strong>{{ p.name }}</strong>
+                <small class="pid">{{ p.id }}</small>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Age -->
+        <ng-container matColumnDef="age">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Age</th>
+          <td mat-cell *matCellDef="let p">{{ p.age }} yrs</td>
+        </ng-container>
+
+        <!-- Blood Group -->
+        <ng-container matColumnDef="bloodGroup">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Blood Type</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="blood-badge">{{ p.bloodGroup }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Contact -->
+        <ng-container matColumnDef="contact">
+          <th mat-header-cell *matHeaderCellDef>Contact</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="masked-contact">
+              {{ p.contact.substring(0,4) }}••••••
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Ward -->
+        <ng-container matColumnDef="wardNo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Ward</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="ward-badge" [class.icu]="p.wardNo === 'ICU'">{{ p.wardNo }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Doctor -->
+        <ng-container matColumnDef="attendingDoctor">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Doctor</th>
+          <td mat-cell *matCellDef="let p">{{ p.attendingDoctor }}</td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="status-chip" [class]="p.status">
+              <span class="dot" [class.pulse]="p.status === 'critical'"></span>
+              {{ p.status | titlecase }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Details</th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-flat-button
+                    [class.expanded]="expandedPatient?.id === p.id"
+                    (click)="viewDetails(p)"
+                    [id]="'view-' + p.id"
+                    class="view-btn">
+              <mat-icon>{{ expandedPatient?.id === p.id ? 'lock_open' : 'shield' }}</mat-icon>
+              {{ expandedPatient?.id === p.id ? 'Hide' : 'View Details' }}
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Expanded sensitive row -->
+        <ng-container matColumnDef="expandedDetail">
+          <td mat-cell *matCellDef="let p" [attr.colspan]="displayedColumns.length">
+            <div class="sensitive-panel"
+                 *ngIf="expandedPatient?.id === p.id"
+                 [@expand]>
+
+              <div class="audit-banner">
+                <mat-icon>verified_user</mat-icon>
+                <span>Access logged — <strong>{{ currentUser?.displayName }}</strong> ({{ currentUser?.role }}) viewed sensitive data for <strong>{{ p.name }}</strong> at {{ today | date:'HH:mm, MMM d' }}</span>
+              </div>
+
+              <div class="loading-row" *ngIf="loadingSensitive">
+                <mat-spinner diameter="28"></mat-spinner>
+                <span>Fetching record…</span>
+              </div>
+
+              <div class="sensitive-grid" *ngIf="sensitiveData && !loadingSensitive">
+                <div class="s-field">
+                  <label><mat-icon>home</mat-icon> Address</label>
+                  <span>{{ sensitiveData.address }}</span>
+                </div>
+                <div class="s-field">
+                  <label><mat-icon>phone</mat-icon> Full Contact</label>
+                  <span>{{ sensitiveData.contact }}</span>
+                </div>
+                <div class="s-field">
+                  <label><mat-icon>email</mat-icon> Email</label>
+                  <span>{{ sensitiveData.email }}</span>
+                </div>
+                <div class="s-field">
+                  <label><mat-icon>contacts</mat-icon> Emergency Contact</label>
+                  <span>{{ sensitiveData.emergencyContact }}</span>
+                </div>
+                <div class="s-field full">
+                  <label><mat-icon>medical_information</mat-icon> Health History</label>
+                  <span>{{ sensitiveData.healthHistory }}</span>
+                </div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Row defs -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            [class.expanded-row]="expandedPatient?.id === row.id"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']"
+            class="detail-row"></tr>
+
+        <!-- No data -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+            <mat-icon>search_off</mat-icon>
+            No patients match your search criteria
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator
+        [length]="totalCount"
+        [pageSize]="10"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
+
+  </div>
+</div>

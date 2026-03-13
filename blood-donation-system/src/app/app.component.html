@@ -1,0 +1,30 @@
+<div class="app-wrapper" *ngIf="!isLoading; else loadingTpl">
+  <app-navbar *ngIf="authService.isLoggedIn"></app-navbar>
+  <main class="main-content" [class.with-nav]="authService.isLoggedIn">
+    <router-outlet></router-outlet>
+  </main>
+  <app-footer></app-footer>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="splash-screen">
+    <div class="splash-content">
+      <div class="blood-drop-logo">
+        <svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 2 C30 2 5 35 5 52 C5 67 16 78 30 78 C44 78 55 67 55 52 C55 35 30 2 30 2Z"
+                fill="url(#bloodGrad)" />
+          <defs>
+            <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#e74c3c"/>
+              <stop offset="100%" style="stop-color:#8e0000"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="brand-name">BloodLink</h1>
+      <div class="loading-bar">
+        <div class="loading-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+</ng-template>
